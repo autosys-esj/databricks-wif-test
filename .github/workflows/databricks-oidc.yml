@@ -1,0 +1,33 @@
+name: Databricks OIDC Federation Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # Required so GitHub can mint an OIDC JWT
+  contents: read
+
+jobs:
+  test-databricks-wif:
+    runs-on: ubuntu-latest
+    environment: prod
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: https://dbc-6767d143-b0ac.cloud.databricks.com
+      DATABRICKS_CLIENT_ID: ceafb415-9532-41a2-87b8-42f8a1c7e1d1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print GitHub OIDC sub claim (for troubleshooting)
+        run: |
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=d6f74c96-d426-4585-a675-0af1c641c0aa" | jq -r '.value')
+          echo "JWT Payload:"
+          echo "$TOKEN" | cut -d'.' -f2 | base64 -d 2>/dev/null | jq '{iss, aud, sub}'
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Verify Databricks OIDC Auth
+        run: databricks current-user me
