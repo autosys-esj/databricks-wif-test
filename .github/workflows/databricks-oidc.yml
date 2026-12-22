@@ -17,7 +17,7 @@ jobs:
       DATABRICKS_CLIENT_ID: 022fa5f9-bd81-43c5-963b-1973e4e28de0
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Print GitHub OIDC sub claim (for troubleshooting)
         run: |
